@@ -5,6 +5,30 @@ Aplicação web pessoal para controle de despesas de supermercado e acompanhamen
 - Especificação (fonte de verdade): [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md)
 - Andamento e decisões técnicas: [docs/STATUS_DESENVOLVIMENTO.md](docs/STATUS_DESENVOLVIMENTO.md)
 
+## Telas
+
+Capturas da aplicação com os [dados fictícios](#dados-fictícios-para-testes) de demonstração. Todas as imagens estão em [docs/screenshots](docs/screenshots).
+
+**Dashboard:** indicadores do período, evolução mensal, distribuição por supermercado e categoria, produtos com maior gasto e comparativo entre meses.
+
+![Dashboard](docs/screenshots/03-dashboard-completo.png)
+
+**Histórico de preços:** evolução do preço pago por supermercado, preço normalizado (R$/kg), comparação entre lojas e itens ainda sem produto.
+
+![Histórico de preços](docs/screenshots/07-historico-de-precos.png)
+
+| Nova compra (foto ou cadastro manual) | Notas fiscais |
+|---|---|
+| ![Nova compra](docs/screenshots/06-nova-compra.png) | ![Notas fiscais](docs/screenshots/04-notas-fiscais.png) |
+| **Detalhes da nota** | **Relatório: maior aumento de preço (CSV, Excel e PDF)** |
+| ![Detalhes da nota](docs/screenshots/05-detalhes-da-nota.png) | ![Relatório de aumento de preços](docs/screenshots/08-relatorio-aumento-de-precos.png) |
+| **Configurações (conta, IA, backup e imagens)** | **Login** |
+| ![Configurações](docs/screenshots/12-configuracoes.png) | ![Login](docs/screenshots/01-login.png) |
+
+| Celular: dashboard | Celular: nova compra |
+|---|---|
+| <img src="docs/screenshots/13-celular-dashboard.png" alt="Dashboard no celular" width="300"> | <img src="docs/screenshots/14-celular-nova-compra.png" alt="Nova compra no celular" width="300"> |
+
 ## Stack
 
 | Camada | Tecnologias |
