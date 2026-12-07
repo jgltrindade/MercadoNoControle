@@ -9,25 +9,31 @@ Aplicação web pessoal para controle de despesas de supermercado e acompanhamen
 
 Capturas da aplicação com os [dados fictícios](#dados-fictícios-para-testes) de demonstração. Todas as imagens estão em [docs/screenshots](docs/screenshots).
 
-**Dashboard:** indicadores do período, evolução mensal, distribuição por supermercado e categoria, produtos com maior gasto e comparativo entre meses.
+**Dashboard:** indicadores do período, evolução mensal, distribuição por supermercado e categoria, produtos com maior gasto e comparativo entre meses. A navegação fica no topo; as telas de cadastro ficam no menu "Cadastros".
 
 ![Dashboard](docs/screenshots/03-dashboard-completo.png)
 
+**Gastos por nota:** cada nota fiscal é um bloco, na cor do supermercado. Linha do tempo (colunas empilhadas e lista agrupada) ou calendário, por dia, semana ou mês.
+
+![Gastos por nota](docs/screenshots/04-gastos-por-nota.png)
+
+![Gastos por nota no calendário](docs/screenshots/05-gastos-calendario.png)
+
 **Histórico de preços:** evolução do preço pago por supermercado, preço normalizado (R$/kg), comparação entre lojas e itens ainda sem produto.
 
-![Histórico de preços](docs/screenshots/07-historico-de-precos.png)
+![Histórico de preços](docs/screenshots/10-historico-de-precos.png)
 
-| Nova compra (foto ou cadastro manual) | Notas fiscais |
+| Menu Cadastros | Nova compra (foto ou cadastro manual) |
 |---|---|
-| ![Nova compra](docs/screenshots/06-nova-compra.png) | ![Notas fiscais](docs/screenshots/04-notas-fiscais.png) |
-| **Detalhes da nota** | **Relatório: maior aumento de preço (CSV, Excel e PDF)** |
-| ![Detalhes da nota](docs/screenshots/05-detalhes-da-nota.png) | ![Relatório de aumento de preços](docs/screenshots/08-relatorio-aumento-de-precos.png) |
-| **Configurações (conta, IA, backup e imagens)** | **Login** |
-| ![Configurações](docs/screenshots/12-configuracoes.png) | ![Login](docs/screenshots/01-login.png) |
+| ![Menu Cadastros](docs/screenshots/06-menu-cadastros.png) | ![Nova compra](docs/screenshots/09-nova-compra.png) |
+| **Notas fiscais** | **Detalhes da nota** |
+| ![Notas fiscais](docs/screenshots/07-notas-fiscais.png) | ![Detalhes da nota](docs/screenshots/08-detalhes-da-nota.png) |
+| **Relatório: maior aumento de preço (CSV, Excel e PDF)** | **Configurações (conta, IA, backup e imagens)** |
+| ![Relatório de aumento de preços](docs/screenshots/11-relatorio-aumento-de-precos.png) | ![Configurações](docs/screenshots/14-configuracoes.png) |
 
-| Celular: dashboard | Celular: nova compra |
-|---|---|
-| <img src="docs/screenshots/13-celular-dashboard.png" alt="Dashboard no celular" width="300"> | <img src="docs/screenshots/14-celular-nova-compra.png" alt="Nova compra no celular" width="300"> |
+| Celular: dashboard | Celular: gastos por nota | Login |
+|---|---|---|
+| <img src="docs/screenshots/15-celular-dashboard.png" alt="Dashboard no celular" width="260"> | <img src="docs/screenshots/16-celular-gastos-por-nota.png" alt="Gastos por nota no celular" width="260"> | <img src="docs/screenshots/01-login.png" alt="Login" width="260"> |
 
 ## Stack
 

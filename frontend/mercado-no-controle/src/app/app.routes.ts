@@ -21,6 +21,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
       {
+        path: 'spending',
+        loadChildren: () => import('./features/spending/spending.routes').then((m) => m.SPENDING_ROUTES),
+      },
+      {
         path: 'receipts',
         loadChildren: () => import('./features/receipts/receipts.routes').then((m) => m.RECEIPTS_ROUTES),
       },

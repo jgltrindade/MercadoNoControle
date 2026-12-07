@@ -1,0 +1,156 @@
+<div class="toolbar">
+  <p class="muted toolbar__lead">Compras confirmadas, uma nota por bloco. Veja como linha do tempo ou no calendário.</p>
+  <div class="toolbar__controls">
+    <mat-button-toggle-group
+      [value]="currentView()"
+      (change)="setView($event.value)"
+      aria-label="Visualização"
+      hideSingleSelectionIndicator
+    >
+      @for (option of views; track option.value) {
+        <mat-button-toggle [value]="option.value">
+          <mat-icon>{{ option.icon }}</mat-icon>
+          {{ option.label }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <mat-button-toggle-group
+      [value]="currentScale()"
+      (change)="setScale($event.value)"
+      aria-label="Escala"
+      hideSingleSelectionIndicator
+    >
+      @for (option of scales; track option.value) {
+        <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <div class="period">
+      <button mat-icon-button type="button" aria-label="Período anterior" (click)="move(-1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span class="period__label" aria-live="polite">{{ period().label }}</span>
+      <button mat-icon-button type="button" aria-label="Próximo período" [disabled]="atEnd()" (click)="move(1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <button mat-button type="button" [disabled]="atEnd()" (click)="goToday()">Hoje</button>
+    </div>
+  </div>
+</div>
+
+@if (purchasesResource.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (loadError(); as message) {
+  <mat-card appearance="outlined">
+    <app-empty-state icon="error" title="Não foi possível carregar as compras" [message]="message">
+      <button mat-stroked-button type="button" (click)="purchasesResource.reload()">Tentar novamente</button>
+    </app-empty-state>
+  </mat-card>
+} @else if (loaded()) {
+  <section class="kpis" aria-label="Resumo do período">
+    <div class="kpi kpi--hero">
+      <span class="kpi__label">Total no período</span><span class="kpi__value">{{ summary().total }}</span>
+    </div>
+    <div class="kpi"><span class="kpi__label">Notas fiscais</span><span class="kpi__value">{{ summary().count }}</span></div>
+    <div class="kpi"><span class="kpi__label">Ticket médio</span><span class="kpi__value">{{ summary().average }}</span></div>
+    <div class="kpi">
+      <span class="kpi__label">vs. período anterior</span><span class="kpi__value">{{ summary().delta }}</span>
+    </div>
+  </section>
+
+  @if (stores().length) {
+    <ul class="legend" aria-label="Cores dos supermercados">
+      @for (store of stores(); track store.id) {
+        <li><span class="swatch" [style.background]="store.color"></span>{{ store.name }}</li>
+      }
+    </ul>
+  }
+
+  @if (currentView() === 'timeline') {
+    @if (summary().count === 0) {
+      <mat-card appearance="outlined">
+        <app-empty-state icon="receipt_long" title="Nenhuma compra confirmada no período" message="Use as setas para ver outro período.">
+          <a mat-flat-button routerLink="/receipts/new">Nova compra</a>
+        </app-empty-state>
+      </mat-card>
+    } @else {
+      <mat-card appearance="outlined" class="stack-card">
+        <mat-card-header>
+          <mat-card-title>Notas empilhadas por {{ currentScale() === 'day' ? 'dia' : currentScale() === 'week' ? 'semana' : 'mês' }}</mat-card-title>
+          <mat-card-subtitle>Cada bloco é uma nota fiscal; a altura acompanha o valor.</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="stack" role="img" aria-label="Gasto por período, empilhado por nota. Os valores estão na lista abaixo.">
+            @for (bar of bars(); track bar.label) {
+              <div class="stack__column" [attr.title]="bar.aria">
+                <span class="stack__total">{{ bar.totalLabel }}</span>
+                <div class="stack__bar">
+                  @for (segment of bar.segments; track segment.id; let last = $last) {
+                    <div class="stack__segment" [class.stack__segment--top]="last" [style.height.px]="segment.height" [style.background]="segment.color" [attr.title]="segment.title"></div>
+                  }
+                </div>
+                <span class="stack__label">{{ bar.label }}</span>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      @for (group of groups(); track group.title) {
+        <section class="group" [attr.aria-label]="group.title">
+          <header class="group__header">
+            <h2>{{ group.title }} <span class="muted">· {{ group.countLabel }}</span></h2>
+            <span class="group__total">{{ group.total }}</span>
+          </header>
+          @for (row of group.purchases; track row.id) {
+            <div class="row" [class.row--open]="row.open">
+              <button type="button" class="row__main" [attr.aria-expanded]="row.open" (click)="toggle(row.id)">
+                <span class="swatch" [style.background]="row.color"></span>
+                <span class="row__store">
+                  <strong>{{ row.store }}</strong>
+                  <span class="muted">{{ row.when }}@if (row.number) { · NF {{ row.number }}}</span>
+                </span>
+                <span class="row__items muted">{{ row.items }}</span>
+                <span class="row__share" aria-hidden="true"><span [style.width.%]="row.share" [style.background]="row.color"></span></span>
+                <span class="row__total">{{ row.total }}</span>
+                <mat-icon class="row__chevron" aria-hidden="true">{{ row.open ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+              @if (row.open) {
+                <div class="row__detail">
+                  @if (detailItems(); as detail) {
+                    <ul class="items">
+                      @for (item of detail.top; track $index) {
+                        <li><span>{{ item.name }}</span><span class="muted">{{ item.total }}</span></li>
+                      }
+                    </ul>
+                    <div class="row__footer">
+                      <span class="muted">
+                        {{ row.payment ?? 'Pagamento não informado' }}@if (detail.more) { · e mais {{ detail.more }} itens}@if (row.partial) { · total da nota {{ row.receiptTotal }}}
+                      </span>
+                      <a mat-button [routerLink]="['/receipts', row.id]">Abrir nota</a>
+                    </div>
+                  } @else {
+                    <mat-progress-bar mode="indeterminate" />
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+  } @else {
+    <app-spending-calendar
+      [scale]="currentScale()"
+      [monthCells]="monthCells()"
+      [weekColumns]="weekColumns()"
+      [hours]="hours()"
+      [empty]="summary().count === 0"
+      [selected]="selectedInfo()"
+      [detail]="detailItems()"
+      (picked)="pick($event)"
+      (dayOpened)="openDay($event)"
+    />
+  }
+}

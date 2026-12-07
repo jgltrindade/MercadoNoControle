@@ -43,3 +43,18 @@ public sealed record StoreTotal(int StoreId, string StoreName, decimal Total, in
 public sealed record CategoryTotal(int? CategoryId, string CategoryName, decimal Total, decimal SharePercent);
 
 public sealed record ProductTotal(int ProductId, string ProductName, string? CategoryName, decimal Total, int PurchaseCount, decimal SharePercent);
+
+/// <summary>
+/// Nota confirmada no período (tela "Gastos por nota"). <see cref="Spent"/> segue a regra do
+/// dashboard: o total da nota ou, com filtro de categoria, a soma dos itens da categoria.
+/// </summary>
+public sealed record PurchaseListItem(
+    int ReceiptId,
+    DateTime IssuedAt,
+    int StoreId,
+    string StoreName,
+    string? Number,
+    string? PaymentMethod,
+    int ItemCount,
+    decimal ReceiptTotal,
+    decimal Spent);

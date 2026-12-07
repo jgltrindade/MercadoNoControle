@@ -2,9 +2,10 @@ import type { EChartsCoreOption } from 'echarts/core';
 
 /**
  * Paleta categórica (identidade) em ordem fixa, validada para daltonismo contra a superfície
- * clara do app. Nunca é ciclada: além da 8ª série, usa-se a cor "outras".
+ * clara do app (sem verde; ordem validada para cores vizinhas). Nunca é ciclada nos gráficos:
+ * além da 6ª série, usa-se a cor "outras".
  */
-export const CATEGORICAL_PALETTE = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+export const CATEGORICAL_PALETTE = ['#2a78d6', '#eb6834', '#6250d6', '#e87ba4', '#eda100', '#e34948'];
 export const OTHER_COLOR = '#898781';
 
 /** Tinta e elementos de apoio (texto nunca usa a cor da série). */

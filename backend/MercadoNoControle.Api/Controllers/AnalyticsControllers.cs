@@ -28,6 +28,12 @@ public class DashboardController(IDashboardService dashboardService) : Controlle
     public Task<IReadOnlyList<CategoryTotal>> Categories([FromQuery] AnalyticsQuery query, CancellationToken cancellationToken) =>
         dashboardService.GetCategoriesAsync(query, cancellationToken);
 
+    /// <summary>Notas confirmadas do período, em ordem de emissão (tela "Gastos por nota").</summary>
+    [HttpGet("purchases")]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IReadOnlyList<PurchaseListItem>> Purchases([FromQuery] AnalyticsQuery query, CancellationToken cancellationToken) =>
+        dashboardService.GetPurchasesAsync(query, cancellationToken);
+
     /// <summary>Produtos com maior participação nas despesas.</summary>
     [HttpGet("products")]
     public Task<IReadOnlyList<ProductTotal>> Products([FromQuery] AnalyticsQuery query, [FromQuery] int top, CancellationToken cancellationToken) =>

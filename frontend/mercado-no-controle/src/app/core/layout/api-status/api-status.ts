@@ -48,7 +48,7 @@ const ICONS: Record<ApiState, string> = {
     .api-status--degraded { color: #b26a00; }
     .api-status--offline { color: var(--mat-sys-error); }
     .api-status--checking { color: var(--mat-sys-on-surface-variant); }
-    @media (max-width: 599px) { .api-status__label { display: none; } }
+    @media (max-width: 1599px) { .api-status__label { display: none; } }
   `,
 })
 export class ApiStatus implements OnInit {

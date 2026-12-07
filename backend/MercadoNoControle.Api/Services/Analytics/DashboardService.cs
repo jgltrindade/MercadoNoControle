@@ -13,6 +13,8 @@ public interface IDashboardService
     Task<IReadOnlyList<CategoryTotal>> GetCategoriesAsync(AnalyticsQuery query, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProductTotal>> GetProductsAsync(AnalyticsQuery query, int top, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<PurchaseListItem>> GetPurchasesAsync(AnalyticsQuery query, CancellationToken cancellationToken);
 }
 
 /// <summary>Indicadores e distribuições do dashboard (especificação 4.1). Somente compras confirmadas.</summary>
@@ -69,5 +71,18 @@ public sealed class DashboardService(AnalyticsData data) : IDashboardService
         var period = data.ResolvePeriod(query);
         var purchases = await data.LoadPurchasesAsync(period, query.StoreId, query.CategoryId, cancellationToken);
         return AnalyticsData.ByProduct(purchases).Take(Math.Clamp(top, 1, 50)).ToList();
+    }
+
+    public async Task<IReadOnlyList<PurchaseListItem>> GetPurchasesAsync(AnalyticsQuery query, CancellationToken cancellationToken)
+    {
+        var period = data.ResolvePeriod(query);
+        var purchases = await data.LoadPurchasesAsync(period, query.StoreId, query.CategoryId, cancellationToken);
+        var details = await data.LoadReceiptDetailsAsync(purchases.Select(p => p.ReceiptId).ToList(), cancellationToken);
+        return purchases
+            .Select(p => new PurchaseListItem(
+                p.ReceiptId, p.IssuedAt, p.StoreId, p.StoreName,
+                details[p.ReceiptId].Number, details[p.ReceiptId].PaymentMethod, details[p.ReceiptId].ItemCount,
+                p.ReceiptTotal, p.Spent))
+            .ToList();
     }
 }

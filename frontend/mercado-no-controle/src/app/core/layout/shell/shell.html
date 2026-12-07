@@ -1,15 +1,9 @@
 <mat-sidenav-container class="shell">
-  <mat-sidenav
-    class="shell__sidenav"
-    [mode]="isHandset() ? 'over' : 'side'"
-    [opened]="!isHandset()"
-    [attr.role]="isHandset() ? 'dialog' : 'navigation'"
-  >
-    <a class="shell__brand" routerLink="/dashboard" (click)="closeOnHandset()">
-      <mat-icon class="shell__brand-icon">shopping_cart_checkout</mat-icon>
+  <mat-sidenav class="shell__drawer" mode="over" role="dialog" aria-label="Menu">
+    <div class="shell__drawer-brand">
+      <span class="brand__mark" aria-hidden="true"><mat-icon>shopping_cart_checkout</mat-icon></span>
       <span>{{ appName }}</span>
-    </a>
-
+    </div>
     <mat-nav-list aria-label="Menu principal">
       @for (item of navigationItems; track item.path) {
         <a
@@ -20,7 +14,7 @@
           [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
           [activated]="link.isActive"
           [attr.aria-current]="link.isActive ? 'page' : null"
-          (click)="closeOnHandset()"
+          (click)="closeDrawer()"
         >
           <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
           <span matListItemTitle>{{ item.label }}</span>
@@ -30,43 +24,95 @@
   </mat-sidenav>
 
   <mat-sidenav-content class="shell__body">
-    <mat-toolbar class="shell__header">
-      @if (isHandset()) {
-        <button mat-icon-button type="button" aria-label="Abrir menu" (click)="sidenav().toggle()">
-          <mat-icon>menu</mat-icon>
-        </button>
-      }
-      <h1 class="shell__title">{{ pageTitle() }}</h1>
-      <span class="shell__spacer"></span>
-      <app-api-status />
-      @if (user(); as user) {
-        <button
-          mat-icon-button
-          type="button"
-          class="shell__user"
-          [matMenuTriggerFor]="userMenu"
-          [attr.aria-label]="'Conta de ' + user.name"
-        >
-          <mat-icon>account_circle</mat-icon>
-        </button>
-        <mat-menu #userMenu="matMenu" xPosition="before">
-          <div class="shell__user-info" role="presentation">
-            <strong>{{ user.name }}</strong>
-            <span>{{ user.email }}</span>
-          </div>
-          <a mat-menu-item routerLink="/settings">
-            <mat-icon>settings</mat-icon>
-            <span>Configurações</span>
-          </a>
-          <button mat-menu-item type="button" (click)="logout()">
-            <mat-icon>logout</mat-icon>
-            <span>Sair</span>
+    <header class="topbar">
+      <div class="topbar__inner">
+        @if (compact()) {
+          <button mat-icon-button type="button" aria-label="Abrir menu" (click)="openDrawer()">
+            <mat-icon>menu</mat-icon>
           </button>
-        </mat-menu>
-      }
-    </mat-toolbar>
+        }
+        <a class="shell__brand" routerLink="/dashboard">
+          <span class="brand__mark" aria-hidden="true"><mat-icon>shopping_cart_checkout</mat-icon></span>
+          <span class="brand__name">{{ appName }}</span>
+        </a>
+
+        @if (!compact()) {
+          <nav class="topbar__nav" aria-label="Menu principal">
+            @for (item of primaryItems; track item.path) {
+              <a
+                class="topbar__link"
+                [routerLink]="item.path"
+                routerLinkActive="topbar__link--active"
+                #link="routerLinkActive"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                [attr.aria-current]="link.isActive ? 'page' : null"
+                >{{ item.label }}</a
+              >
+            }
+            <button
+              type="button"
+              class="topbar__cadastros"
+              [class.topbar__cadastros--active]="cadastrosActive()"
+              [matMenuTriggerFor]="cadastrosMenu"
+              #trigger="matMenuTrigger"
+              [attr.aria-expanded]="trigger.menuOpen"
+            >
+              Cadastros
+              <mat-icon aria-hidden="true">{{ trigger.menuOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </nav>
+        }
+
+        <span class="topbar__spacer"></span>
+        @if (!compact()) {
+          <a mat-flat-button class="topbar__new" routerLink="/receipts/new">
+            <mat-icon>add</mat-icon>
+            Nova compra
+          </a>
+        }
+        <app-api-status />
+        @if (user(); as user) {
+          <button type="button" class="shell__user" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Conta de ' + user.name">
+            {{ initials() }}
+          </button>
+          <mat-menu #userMenu="matMenu" xPosition="before">
+            <div class="shell__user-info" role="presentation">
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.email }}</span>
+            </div>
+            <a mat-menu-item routerLink="/settings">
+              <mat-icon>settings</mat-icon>
+              <span>Configurações</span>
+            </a>
+            <button mat-menu-item type="button" (click)="logout()">
+              <mat-icon>logout</mat-icon>
+              <span>Sair</span>
+            </button>
+          </mat-menu>
+        }
+      </div>
+    </header>
+
+    <mat-menu #cadastrosMenu="matMenu" class="cadastros-menu" xPosition="after">
+      <div class="cadastros">
+        @for (group of cadastrosGroups; track group.label) {
+          <div class="cadastros__group">
+            <div class="cadastros__label" role="presentation">{{ group.label }}</div>
+            @for (item of group.items; track item.path) {
+              <a mat-menu-item class="cadastros__item" [routerLink]="item.path">
+                <span class="cadastros__title">{{ item.label }}</span>
+                <span class="cadastros__hint">{{ item.hint }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    </mat-menu>
 
     <main class="shell__content">
+      @if (pageTitle(); as title) {
+        <h1 class="shell__title">{{ title }}</h1>
+      }
       <router-outlet />
     </main>
   </mat-sidenav-content>

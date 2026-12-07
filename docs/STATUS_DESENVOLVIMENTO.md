@@ -238,12 +238,41 @@
 - Nenhum `AVG` do SQLite (D4).
 - No frontend, cálculos monetários só pré-preenchem campos. O backend valida as casas decimais e é a fonte de verdade (D26).
 
+### Após a entrega — Gastos por nota (2026-12-06)
+
+Tela nova, a partir do conceito D dos mock-ups (linha do tempo + calendário).
+
+- **Backend:** `GET /api/dashboard/purchases` (`from`, `to`, `storeId`, `categoryId`) lista cada nota confirmada do período, com supermercado, número, pagamento, quantidade de itens, total da nota e valor considerado. Usa a mesma leitura do dashboard (D50), então os totais batem; com filtro de categoria, o valor é o dos itens da categoria (D51).
+- **Frontend** (`/spending`, item "Gastos por nota" no menu):
+  - Seletor **Linha do tempo | Calendário** e escala **Dia | Semana | Mês**, com setas de período e "Hoje". Visualização, escala e data ficam na URL.
+  - Indicadores do período (total, notas, ticket médio, comparação com o período anterior equivalente) e legenda das cores dos supermercados.
+  - Linha do tempo: colunas empilhadas, um bloco por nota na cor do supermercado (dias de uma semana, semanas de um mês ou meses de um semestre), e a lista agrupada pelo mesmo intervalo; cada nota se expande com os principais itens e o link para a nota.
+  - Calendário: mês (grade com fundo pela intensidade de gasto e uma etiqueta por nota), semana (colunas com blocos do tamanho do valor) e dia (por hora). Clicar no dia abre a visão do dia; clicar na nota mostra o detalhe no painel lateral.
+- **Testes:** endpoint (ordem, detalhes, filtro de categoria); períodos (dia, semana de segunda a domingo, mês, semestre), navegação, período anterior equivalente, grade do mês, horas, cores; página (colunas e grupos, comparação, nota expandida, calendário mensal com seleção e abertura do dia, semana, valor parcial com filtro, estados vazio e de erro).
+- **Verificação no navegador** com dados fictícios em banco temporário: as três escalas das duas visualizações, painel da nota, celular (375 px) sem rolagem horizontal. Corrigido durante a verificação: etiquetas do mês cortadas em células estreitas (passaram a mostrar só o valor; o supermercado fica na cor, na dica e no rótulo acessível).
+
+### Redesign "Âmbar" (2026-12-06)
+
+Escolhido entre quatro mock-ups (Índigo, Âmbar, Ameixa e Noturno).
+
+- **Navegação no topo, sem barra lateral:**
+  - Dashboard, Gastos por nota, Notas fiscais e Histórico de preços ficam na barra.
+  - As demais telas ficam no menu **Cadastros**, em três grupos: Registrar (Nova compra), Cadastros (Produtos, Supermercados, Categorias) e Mais (Relatórios, Configurações). O botão fica destacado quando a tela atual pertence ao menu.
+  - À direita: botão "+ Nova compra", estado da API (só o ícone abaixo de 1600 px) e o menu da conta, com as iniciais do usuário.
+  - Abaixo de 1100 px, a barra vira um menu lateral com todas as telas.
+  - O título da página passou da barra para o topo do conteúdo.
+- **Tema:** paleta laranja do Material 3, superfícies em tons de areia (cartões e menus brancos), tinta café e destaque âmbar. Fontes Manrope no texto e Fraunces nos títulos. O indicador principal do dashboard e de Gastos por nota fica em fundo escuro.
+- **Gráficos:** paleta categórica sem verde (D68) e calendário de Gastos por nota em tons de âmbar, com texto branco nos dois tons mais escuros.
+- **Testes:** barra com as telas principais, menu Cadastros agrupado, destaque do menu numa tela de cadastro; paletas com seis cores.
+- **Verificação no navegador:** dashboard, menu Cadastros aberto, calendário de Gastos por nota, celular (375 px) com o menu lateral e sem rolagem horizontal. Corrigido durante a verificação: texto do estado da API quebrando em duas linhas; superfícies rosadas da paleta laranja (trocadas por tons de areia); avatar colado na borda no celular.
+- Capturas de tela do README refeitas com o novo visual (16 telas, incluindo Gastos por nota e o menu Cadastros). Corrigido ao capturar: o gráfico de colunas de Gastos por nota exigia 420 px e ficava cortado no celular; o mínimo passou a 280 px, com menos espaço entre as colunas.
+
 ## 4. Testes executados (2026-11-23)
 
 | Suíte | Resultado |
 |---|---|
-| Backend — `dotnet test` | **260 aprovados**, 0 falhas |
-| Frontend — `ng test` (Vitest) | **195 aprovados**, 0 falhas |
+| Backend — `dotnet test` | **262 aprovados**, 0 falhas (2026-12-06) |
+| Frontend — `ng test` (Vitest) | **209 aprovados**, 0 falhas (2026-12-06) |
 | Build de produção Angular | OK (inicial ≈ 847 kB, ≈ 177 kB transferidos; ECharts em chunk sob demanda ≈ 160 kB; telas em chunks próprios) |
 | Publicação (`scripts/publish.ps1`) | OK — aplicação publicada executada em modo Production e verificada no navegador |
 | Imagem Docker | **Não construída** — o Docker está instalado, mas o serviço não estava em execução neste ambiente |
@@ -404,6 +433,10 @@
 | D62 | **Preferências de exibição no navegador** (`localStorage`): período padrão e itens por página. | São preferências do dispositivo, não dados da aplicação; sem tabela nem endpoint. |
 | D63 | **Docker opcional** (compose com porta só em `127.0.0.1` e cadastro remoto liberado por isso). | Especificação 2.5: Docker não é obrigatório para execução local. |
 | D64 | **Dados fictícios por linha de comando** (`--seed-demo` / `--remove-demo`), gerados pelos serviços da aplicação, de forma determinística, e marcados nas observações dos supermercados. A remoção preserva produtos cadastrados antes da geração. | Demonstração e testes pessoais com dados coerentes, sem tela nem endpoint que permita apagar dados pela rede. |
+| D65 | **Cor do supermercado pelo identificador** na tela Gastos por nota (paleta em ordem fixa, com módulo do tamanho da paleta: 6 cores desde D68), não pela posição no período. | A mesma loja tem a mesma cor em qualquer período e escala; com mais de 8 lojas pode haver repetição, e o nome sempre acompanha a cor. |
+| D66 | **Comparação com o período anterior equivalente** (o mês, a semana ou o semestre de antes), não com a mesma quantidade de dias. | Novembro comparado com outubro inteiro é o que a pessoa espera ler. |
+| D67 | **Redesign "Âmbar": navegação no topo** com as telas de consulta e o menu "Cadastros" para as demais; menu lateral só abaixo de 1100 px. Tema laranja/areia com Manrope e Fraunces. | Escolhido pelo usuário entre quatro mock-ups; mais espaço horizontal para tabelas e gráficos, e as telas do dia a dia a um clique. |
+| D68 | **Paleta categórica sem verde**, com seis cores na ordem azul, laranja, roxo, rosa, amarelo e vermelho (`#2a78d6`, `#eb6834`, `#6250d6`, `#e87ba4`, `#eda100`, `#e34948`), validada com o script das diretrizes de visualização: todas as verificações aprovadas, inclusive a distância mínima entre cores vizinhas para visão normal e daltonismo. Amarelo e rosa têm contraste baixo com o fundo; a legenda e as tabelas compensam. Substitui a paleta de oito cores de D49. | Pedido de não usar verde; a ordem foi escolhida para que nenhuma cor vizinha se confunda (vermelho ao lado de rosa falhava). |
 
 ## 6. Funcionalidades pendentes
 

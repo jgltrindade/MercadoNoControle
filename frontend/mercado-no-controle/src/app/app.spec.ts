@@ -59,6 +59,7 @@ describe('App routing', () => {
   });
 
   it.each([
+    ['/spending', 'Gastos por nota'],
     ['/receipts', 'Notas fiscais'],
     ['/receipts/new', 'Nova compra'],
     ['/products', 'Produtos'],

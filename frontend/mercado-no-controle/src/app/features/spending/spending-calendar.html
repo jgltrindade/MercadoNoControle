@@ -1,0 +1,112 @@
+<div class="calendar">
+  <section class="calendar__main" aria-label="Calendário">
+    @switch (scale()) {
+      @case ('month') {
+        <div class="month">
+          @for (weekday of weekdays; track weekday) {
+            <div class="month__weekday">{{ weekday }}</div>
+          }
+          @for (cell of monthCells(); track $index) {
+            @if (cell.day; as day) {
+              <div class="month__cell" [style.background]="cell.background" [class.dark]="cell.dark">
+                <button type="button" class="month__day" [attr.aria-label]="cell.aria" (click)="dayOpened.emit(day)">
+                  <span>{{ cell.number }}</span><span>{{ cell.total }}</span>
+                </button>
+                @for (chip of cell.chips; track chip.id) {
+                  <button type="button" class="chip" [class.chip--selected]="chip.selected" [attr.aria-pressed]="chip.selected" [attr.aria-label]="chip.store + ', ' + chip.total" [attr.title]="chip.store + ' · ' + chip.total" (click)="picked.emit(chip.id)">
+                    <span class="swatch swatch--small" [style.background]="chip.color"></span>{{ chip.short }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="month__cell month__cell--outside" aria-hidden="true"></div>
+            }
+          }
+        </div>
+        <p class="heat muted">
+          Menos
+          @for (color of heatRamp; track color) {
+            <span class="heat__step" [style.background]="color"></span>
+          }
+          Mais · clique no número do dia para ver as horas
+        </p>
+      }
+      @case ('week') {
+        <div class="week">
+          @for (column of weekColumns(); track column.number) {
+            <div class="week__column">
+              <button type="button" class="week__day" [style.background]="column.background" [class.dark]="column.dark" [attr.aria-label]="column.aria" (click)="dayOpened.emit(column.day)">
+                <span class="week__weekday">{{ column.weekday }}</span>
+                <span class="week__number">{{ column.number }}</span>
+                <span class="week__total">{{ column.total }}</span>
+              </button>
+              <div class="week__lane">
+                @for (block of column.purchases; track block.id) {
+                  <button type="button" class="block" [class.block--selected]="block.selected" [attr.aria-pressed]="block.selected" [style.height.px]="block.height" [style.--store-color]="block.color" (click)="picked.emit(block.id)">
+                    <span class="muted">{{ block.time }}</span>
+                    <strong>{{ block.store }}</strong>
+                    <span class="block__total">{{ block.total }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <p class="muted hint">A altura de cada bloco acompanha o valor da nota. Clique no dia para ver as horas.</p>
+      }
+      @case ('day') {
+        <div class="day">
+          @for (hour of hours(); track hour.label) {
+            <div class="day__row">
+              <span class="day__hour muted">{{ hour.label }}</span>
+              <div class="day__slot">
+                @for (block of hour.purchases; track block.id) {
+                  <button type="button" class="block block--inline" [class.block--selected]="block.selected" [attr.aria-pressed]="block.selected" [style.--store-color]="block.color" (click)="picked.emit(block.id)">
+                    <span class="muted">{{ block.time }}</span><strong>{{ block.store }}</strong><span>{{ block.items }}</span><span class="block__total">{{ block.total }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        @if (empty()) {
+          <p class="muted hint">Nenhuma compra neste dia. Use as setas para ir a outro dia.</p>
+        }
+      }
+    }
+  </section>
+
+  <aside class="calendar__panel" aria-label="Nota selecionada">
+    @if (selected(); as info) {
+      <div class="panel__head">
+        <span class="swatch" [style.background]="info.color"></span>
+        <div>
+          <h2>{{ info.store }}</h2>
+          <span class="muted">{{ info.when }}</span>
+        </div>
+      </div>
+      <div class="panel__total">{{ info.total }}</div>
+      <p class="muted panel__meta">
+        @if (info.number) { NF {{ info.number }} · }{{ info.payment ?? 'Pagamento não informado' }} · {{ info.items }} · {{ info.share }}
+        @if (info.partial) { <br />Total da nota: {{ info.receiptTotal }} }
+      </p>
+      @if (detail(); as detail) {
+        <ul class="items items--column">
+          @for (item of detail.top; track $index) {
+            <li><span>{{ item.name }}</span><span class="muted">{{ item.total }}</span></li>
+          }
+        </ul>
+        @if (detail.more) {
+          <p class="muted">e mais {{ detail.more }} itens</p>
+        }
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <a mat-stroked-button [routerLink]="['/receipts', info.id]">Abrir nota completa</a>
+    } @else {
+      <h2>Nenhuma nota no período</h2>
+      <p class="muted">Escolha outro período ou registre uma compra.</p>
+      <a mat-flat-button routerLink="/receipts/new">Nova compra</a>
+    }
+  </aside>
+</div>

@@ -15,9 +15,10 @@
   background: var(--mat-sys-surface-container-low);
 }
 
+// Indicador principal em destaque escuro (identidade "Âmbar").
 .kpi--hero {
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  background: var(--app-ink);
+  color: #fbf3e4;
 }
 
 .kpi__label {

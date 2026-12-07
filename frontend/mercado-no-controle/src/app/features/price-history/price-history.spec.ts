@@ -89,12 +89,13 @@ const unassigned: UnassignedItemGroup[] = [
 
 describe('chart options', () => {
   it('assigns colors by store id in the fixed categorical order, never cycling', () => {
-    const colors = storeColors([30, 10, 20, 10, 1, 2, 3, 4, 5, 6]);
+    const colors = storeColors([30, 10, 20, 10, 1, 2, 3, 4]);
 
+    expect(CATEGORICAL_PALETTE.length).toBe(6);
     expect(colors.get(1)).toBe(CATEGORICAL_PALETTE[0]);
     expect(colors.get(2)).toBe(CATEGORICAL_PALETTE[1]);
-    expect(colors.get(10)).toBe(CATEGORICAL_PALETTE[6]);
-    expect(colors.get(20)).toBe(CATEGORICAL_PALETTE[7]);
+    expect(colors.get(10)).toBe(CATEGORICAL_PALETTE[4]);
+    expect(colors.get(20)).toBe(CATEGORICAL_PALETTE[5]);
     expect(colors.get(30)).toBe(OTHER_COLOR);
   });
 

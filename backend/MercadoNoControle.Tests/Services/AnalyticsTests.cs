@@ -114,6 +114,22 @@ public class AnalyticsTests : IDisposable
     }
 
     [Fact]
+    public async Task Purchases_list_each_confirmed_receipt_in_order_with_its_details()
+    {
+        var purchases = await Dashboard().GetPurchasesAsync(Autumn, CancellationToken.None);
+
+        Assert.Equal([28.00m, 15.00m, 25.00m], purchases.Select(p => p.Spent));
+        Assert.Equal(purchases.Select(p => p.IssuedAt).Order(), purchases.Select(p => p.IssuedAt));
+        var first = purchases[0];
+        Assert.Equal((_r1, "Mercado A", _storeA, "111", 2), (first.ReceiptId, first.StoreName, first.StoreId, first.Number, first.ItemCount));
+        Assert.Equal(28.00m, first.ReceiptTotal);
+
+        // Com filtro de categoria: só as notas com itens da categoria, com o valor desses itens.
+        var dairy = await Dashboard().GetPurchasesAsync(new AnalyticsQuery { From = Autumn.From, To = Autumn.To, CategoryId = 4 }, CancellationToken.None);
+        Assert.Equal([(10.00m, 28.00m), (12.00m, 15.00m)], dairy.Select(p => (p.Spent, p.ReceiptTotal)));
+    }
+
+    [Fact]
     public async Task Store_filter_and_empty_periods()
     {
         var storeB = await Dashboard().GetSummaryAsync(new AnalyticsQuery { From = Autumn.From, To = Autumn.To, StoreId = _storeB }, CancellationToken.None);

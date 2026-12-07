@@ -10,13 +10,37 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
-        tertiary: mat.$cyan-palette,
+        primary: mat.$orange-palette,
+        tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      // Manrope no texto; Fraunces (serifa) nos títulos (display, headline e title do M3).
+      typography: (
+        plain-family: 'Manrope, system-ui, sans-serif',
+        brand-family: 'Fraunces, Georgia, serif',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
       density: 0,
     )
   );
+
+  // Identidade "Âmbar": fundo areia, tinta café e destaque âmbar.
+  --app-sand: #faf6ef;
+  --app-ink: #231f1a;
+  --app-amber: #f59e0b;
+  --mat-sys-surface: #faf6ef;
+  --mat-sys-background: #faf6ef;
+  // Superfícies neutras em tons de areia (a paleta laranja do M3 as deixaria rosadas).
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f6efe3;
+  --mat-sys-surface-container: #f1e8da;
+  --mat-sys-surface-container-high: #ece2d2;
+  --mat-sys-surface-container-highest: #e6dbc8;
+  --mat-sys-surface-bright: #ffffff;
+  --mat-sys-surface-variant: #ece2d2;
+  @include mat.card-overrides((outlined-container-color: #ffffff, elevated-container-color: #ffffff));
+  @include mat.menu-overrides((container-color: #ffffff));
 
   // Cantos discretos: os tokens de forma do Material 3 (cards 12px, painéis 16px, diálogos 28px)
   // passam a 4–6px. corner-extra-small (4px, campos de formulário) não é alterado, para que os
@@ -253,4 +277,47 @@ body {
   background: none;
   font: inherit;
   cursor: pointer;
+}
+
+// Menu "Cadastros" da barra superior (o painel fica fora do componente, no overlay).
+.cadastros-menu.mat-mdc-menu-panel {
+  max-width: none;
+  border-radius: 16px;
+}
+
+.cadastros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(170px, 1fr));
+  gap: 4px 12px;
+  padding: 10px;
+}
+
+.cadastros__label {
+  margin: 4px 12px 6px;
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a6f63;
+}
+
+.cadastros__item.mat-mdc-menu-item {
+  min-height: 56px;
+  border-radius: 10px;
+
+  .mat-mdc-menu-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.cadastros__title {
+  font: var(--mat-sys-label-large);
+  font-weight: 700;
+  color: var(--app-ink);
+}
+
+.cadastros__hint {
+  font: var(--mat-sys-body-small);
+  color: #6b6258;
 }

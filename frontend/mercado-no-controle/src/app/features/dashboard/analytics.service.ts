@@ -58,6 +58,19 @@ export interface ProductTotal {
   sharePercent: number;
 }
 
+/** Nota confirmada do período (tela "Gastos por nota"). `spent` segue o filtro de categoria. */
+export interface PurchaseListItem {
+  receiptId: number;
+  issuedAt: string;
+  storeId: number;
+  storeName: string;
+  number: string | null;
+  paymentMethod: string | null;
+  itemCount: number;
+  receiptTotal: number;
+  spent: number;
+}
+
 export type ReportKey = 'monthly' | 'stores' | 'categories' | 'products' | 'history' | 'comparison';
 export type ReportColumnType = 'Text' | 'Integer' | 'Number' | 'Money' | 'Percent' | 'Date';
 export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
@@ -110,6 +123,10 @@ export class AnalyticsService {
 
   products(query: AnalyticsQuery, top = 10): Observable<ProductTotal[]> {
     return this.http.get<ProductTotal[]>(`${this.baseUrl}/dashboard/products`, { params: toHttpParams({ ...query, top }) });
+  }
+
+  purchases(query: AnalyticsQuery): Observable<PurchaseListItem[]> {
+    return this.http.get<PurchaseListItem[]>(`${this.baseUrl}/dashboard/purchases`, { params: toHttpParams(query) });
   }
 
   report(key: ReportKey, query: ReportQuery): Observable<ReportTable> {

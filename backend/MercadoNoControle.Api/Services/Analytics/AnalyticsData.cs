@@ -49,6 +49,17 @@ public sealed class AnalyticsData(AppDbContext db, TimeProvider timeProvider)
 
     public DateOnly Today => DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
 
+    /// <summary>Número, pagamento e quantidade de itens das notas informadas.</summary>
+    public async Task<Dictionary<int, (string? Number, string? PaymentMethod, int ItemCount)>> LoadReceiptDetailsAsync(
+        IReadOnlyCollection<int> receiptIds, CancellationToken cancellationToken)
+    {
+        var rows = await db.Receipts.AsNoTracking()
+            .Where(r => receiptIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.Number, r.PaymentMethod, Items = r.Items.Count })
+            .ToListAsync(cancellationToken);
+        return rows.ToDictionary(r => r.Id, r => (r.Number, r.PaymentMethod, r.Items));
+    }
+
     /// <summary>Período informado ou, na falta, os últimos 12 meses (do 1º dia do mês até hoje).</summary>
     public AnalyticsPeriod ResolvePeriod(AnalyticsQuery query)
     {

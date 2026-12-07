@@ -7,87 +7,156 @@
 
 .shell {
   height: 100%;
-
-  // Barra lateral reta, com fundo levemente diferente e borda separando-a do conteúdo.
-  @include mat.sidenav-overrides(
-    (
-      container-shape: 0,
-      container-divider-color: var(--mat-sys-outline-variant),
-      container-background-color: var(--mat-sys-surface-container-low),
-    )
-  );
+  background: var(--app-sand);
 }
 
-.shell__sidenav {
+// Menu lateral só em telas menores (abre pelo botão de menu).
+.shell__drawer {
   box-sizing: border-box;
-  width: 260px;
+  width: 280px;
   padding: 0 12px;
-
-  // Itens do menu sem cantos arredondados (o indicador do item ativo também).
-  @include mat.list-overrides((active-indicator-shape: 0));
+  background: #ffffff;
+  @include mat.list-overrides((active-indicator-shape: 999px));
 }
 
+.shell__drawer-brand,
 .shell__brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 64px;
-  // Alinha o ícone da marca com os ícones dos itens do menu (16px de recuo interno do item).
-  padding: 0 16px;
-  font: var(--mat-sys-title-medium);
-  color: var(--mat-sys-primary);
+  gap: 10px;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  color: var(--app-ink);
   text-decoration: none;
-}
-
-.shell__brand-icon {
-  font-size: 28px;
-  width: 28px;
-  height: 28px;
-}
-
-.shell__body {
-  display: flex;
-  flex-direction: column;
-  background: var(--mat-sys-surface);
-}
-
-.shell__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  gap: 8px;
-  background: var(--mat-sys-surface);
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-}
-
-.shell__title {
-  margin: 0;
-  font: var(--mat-sys-title-large);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.shell__spacer {
-  flex: 1 1 auto;
+.shell__drawer-brand {
+  height: 68px;
+  padding: 0 8px;
+  font-size: 18px;
 }
 
-.shell__content {
-  flex: 1 1 auto;
-  padding: 24px;
-  max-width: 1400px;
-  width: 100%;
-  box-sizing: border-box;
+.shell__brand {
+  font-size: 20px;
 }
 
-@media (max-width: 599px) {
-  .shell__content {
-    padding: 16px;
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--app-amber);
+  color: var(--app-ink);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
   }
 }
 
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #ffffff;
+  border-bottom: 1px solid #ece4d6;
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 1360px;
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 2px;
+  margin-left: 16px;
+}
+
+.topbar__link {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 3px solid transparent;
+  color: #5c5349;
+  font: var(--mat-sys-label-large);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--app-ink);
+  }
+}
+
+.topbar__link--active {
+  border-bottom-color: #d97706;
+  color: var(--app-ink);
+  font-weight: 700;
+}
+
+.topbar__cadastros {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  align-self: center;
+  height: 40px;
+  margin-left: 8px;
+  padding: 0 10px 0 16px;
+  border: 1px solid #ece4d6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #5c5349;
+  font: var(--mat-sys-label-large);
+  font-size: 15px;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: #e7c98f;
+    background: #fff7e6;
+    color: #7c2d12;
+  }
+}
+
+.topbar__cadastros--active {
+  border-color: #e7c98f;
+  background: #fff7e6;
+  color: #7c2d12;
+  font-weight: 700;
+}
+
+.topbar__spacer {
+  flex: 1 1 auto;
+}
+
+.topbar__new {
+  --mat-button-filled-container-color: var(--app-ink);
+  --mat-button-filled-label-text-color: #ffffff;
+  white-space: nowrap;
+}
+
 .shell__user {
-  margin-left: 4px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fde8c4;
+  color: #7c2d12;
+  font: var(--mat-sys-label-large);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .shell__user-info {
@@ -102,5 +171,33 @@
   span {
     color: var(--mat-sys-on-surface-variant);
     font: var(--mat-sys-body-small);
+  }
+}
+
+.shell__content {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  box-sizing: border-box;
+}
+
+.shell__title {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-medium);
+  color: var(--app-ink);
+}
+
+@media (max-width: 599px) {
+  .topbar__inner {
+    padding: 0 12px 0 4px;
+    gap: 4px;
+  }
+
+  .brand__name {
+    font-size: 17px;
+  }
+
+  .shell__content {
+    padding: 16px;
   }
 }
